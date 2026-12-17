@@ -1,13 +1,14 @@
 // ERSY GLOBAL shared quotation/invoice PDF renderer (approved design, Nov 2026).
 // Used by the customer portal, the order page and the administrator pages.
 
-// Bank transfer details shown on invoices. Update these when the company bank account is ready.
+// Bank transfer details shown on invoices (company account at FAB).
 const BANK = {
- company: 'ERSY GLOBAL LOGISTICS',
- holder: 'ESTHER AMINU',
- bank: 'Dubai Islamic Bank (DIB)',
- iban: 'AE730240001523243259701',
- account: '001523243259701'
+ company: 'ERSY GLOBAL LOGISTICS FZE LLC',
+ holder: 'ERSY GLOBAL LOGISTICS FZE LLC',
+ bank: 'First Abu Dhabi Bank (FAB)',
+ iban: 'AE280351001327294235001',
+ account: '1001327294235001',
+ swift: 'NBADAEAA'
 };
 const COMPANY = {
  address: 'CWS-1V-1000834, 26th Floor, Amber Gem Tower, Ajman, United Arab Emirates',
@@ -153,9 +154,9 @@ export async function renderCommercialPDF(kind,record,job,mode='download'){
    txt('Questions? Contact sales@ersygloballogistics.com.',L+5,y+18.5,8.2,false,[21,100,55]);y+=22+6;
   }else{
   sectionTitle('How to pay');
-  ensure(40);
-  const pw=(W-8)/3,bh=34;
-  const boxes=[['Card payment',['Open your invoice in MyEGL','and choose Card payment.','Card details are entered on','a secure payment page.']],['PayPal',['Choose PayPal in MyEGL to pay','with your PayPal account or','as a guest by card.']],['Bank transfer',['Company: '+BANK.company,'Account holder: '+BANK.holder,'Bank: '+BANK.bank,'IBAN: '+BANK.iban,'Account no.: '+BANK.account]]];
+  ensure(48);
+  const pw=(W-8)/3,bh=42;
+  const boxes=[['Card payment',['Open your invoice in MyEGL','and choose Card payment.','Card details are entered on','a secure payment page.']],['PayPal',['Choose PayPal in MyEGL to pay','with your PayPal account or','as a guest by card.']],['Bank transfer',['Name: ERSY GLOBAL LOGISTICS','FZE LLC','Bank: '+BANK.bank,'IBAN: '+BANK.iban,'Account no.: '+BANK.account,'SWIFT: '+BANK.swift]]];
   boxes.forEach(([t,lines],i)=>{
    const x=L+i*(pw+4);fill(WHITE);stroke(LINE);pdf.roundedRect(x,y,pw,bh,2.5,2.5,'FD');fill(TEAL);pdf.rect(x+1,y,pw-2,1.3,'F');
    txt(t,x+4,y+8,9,true);let yy=y+14;for(const ln of lines){txt(wrap(ln,pw-7,7)[0],x+4,yy,7,false,MUTED);yy+=4.4}
