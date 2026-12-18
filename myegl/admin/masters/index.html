@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/masters/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suppliers and partners | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218f"></head>
+<body data-page="masters" data-title="Suppliers and partners"><div id="content" class="content">
+<div class="page-head"><h1>Suppliers and partners</h1><p>Your list of suppliers, freight agents, carriers, customs brokers and warehouses. Names saved here appear as suggestions when you record a supplier invoice.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
+<div id="app" class="hidden">
+<section class="card"><h2 id="formTitle">Add a supplier or partner</h2><form class="pad" id="form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end">
+<label>Name<input id="f_name" required maxlength="120"></label>
+<label>Type<select id="f_kind"><option value="supplier">Supplier</option><option value="agent">Freight agent</option><option value="carrier">Carrier</option><option value="customs">Customs broker</option><option value="warehouse">Warehouse</option><option value="other">Other</option></select></label>
+<label>Contact person<input id="f_contact" maxlength="120"></label>
+<label>Email<input id="f_email" type="email" maxlength="200"></label>
+<label>Phone or WhatsApp<input id="f_phone" maxlength="40"></label>
+<label>Country<input id="f_country" maxlength="80"></label>
+<label>Notes<input id="f_notes" maxlength="1000"></label>
+<div><button type="submit" id="save">Save</button> <button type="button" class="sec hidden" id="cancel">Cancel edit</button></div></form></section>
+<section class="card"><div class="toolbar"><label>Type <select id="filter"><option value="">All types</option><option value="supplier">Suppliers</option><option value="agent">Freight agents</option><option value="carrier">Carriers</option><option value="customs">Customs brokers</option><option value="warehouse">Warehouses</option><option value="other">Other</option></select></label><label>Search <input id="q" type="search" placeholder="Name, contact or country"></label></div>
+<div class="scroll"><table id="list"><thead><tr><th>Name</th><th>Type</th><th>Contact</th><th>Email</th><th>Phone</th><th>Country</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218f"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+const {createClient}=window.supabase;
+const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+
+
+
+const KINDS={supplier:'Supplier',agent:'Freight agent',carrier:'Carrier',customs:'Customs broker',warehouse:'Warehouse',other:'Other'};
+let items=[],editing=null;
+function render(){
+  const f=$('filter').value,q=$('q').value.trim().toLowerCase(),tb=$('list').tBodies[0];tb.replaceChildren();
+  const shown=items.filter(x=>(!f||x.kind===f)&&(!q||[x.name,x.contact_person,x.country].join(' ').toLowerCase().includes(q)));
+  for(const x of shown){
+    const tr=row(tb,[x.name,KINDS[x.kind]||x.kind,x.contact_person||'—',x.email||'—',x.phone||'—',x.country||'—',x.active?chip('Active','ok'):chip('Inactive'),'']);
+    const td=tr.lastChild;
+    const ed=el('button','Edit','sec');ed.type='button';ed.addEventListener('click',()=>{editing=x;$('formTitle').textContent='Edit '+x.name;$('f_name').value=x.name;$('f_kind').value=x.kind;$('f_contact').value=x.contact_person||'';$('f_email').value=x.email||'';$('f_phone').value=x.phone||'';$('f_country').value=x.country||'';$('f_notes').value=x.notes||'';$('cancel').classList.remove('hidden');scrollTo({top:0,behavior:'smooth'})});
+    const tg=el('button',x.active?'Set inactive':'Set active','sec');tg.type='button';tg.style.marginLeft='8px';tg.addEventListener('click',async()=>{const {error}=await supabase.from('myegl_suppliers').update({active:!x.active}).eq('id',x.id);if(error){msg('Could not update: '+error.message,true);return}x.active=!x.active;render()});
+    td.append(ed,tg)}
+  if(!shown.length){const tr=row(tb,['No suppliers or partners yet. Add your first one above.','','','','','','','']);tr.firstChild.className='empty'}
+}
+function reset(){editing=null;$('form').reset();$('formTitle').textContent='Add a supplier or partner';$('cancel').classList.add('hidden')}
+$('cancel').addEventListener('click',reset);$('filter').addEventListener('change',render);$('q').addEventListener('input',render);
+$('form').addEventListener('submit',async e=>{e.preventDefault();
+  const rec={name:$('f_name').value.trim(),kind:$('f_kind').value,contact_person:$('f_contact').value.trim()||null,email:$('f_email').value.trim()||null,phone:$('f_phone').value.trim()||null,country:$('f_country').value.trim()||null,notes:$('f_notes').value.trim()||null};
+  if(!rec.name){msg('Enter a name.',true);return}
+  if(editing){const {error}=await supabase.from('myegl_suppliers').update(rec).eq('id',editing.id);if(error){msg(error.code==='23505'?'A supplier with this name already exists.':'Could not save: '+error.message,true);return}Object.assign(editing,rec);msg('Saved.')}
+  else{const {data,error}=await supabase.from('myegl_suppliers').insert(rec).select().single();if(error){msg(error.code==='23505'?'A supplier with this name already exists.':'Could not save: '+error.message,true);return}items.push(data);items.sort((a,b)=>a.name.localeCompare(b.name));msg('Saved.')}
+  reset();render()});
+async function main(){
+  if(!await guard())return;
+  const r=await supabase.from('myegl_suppliers').select('*').order('name').limit(1000);
+  if(r.error){msg('Unable to load data: '+r.error.message,true);return}items=r.data||[];
+  $('msg').classList.add('hidden');$('app').classList.remove('hidden');render();
+}
+main().catch(e=>msg('Something went wrong: '+e.message,true));
+</script></body></html>
