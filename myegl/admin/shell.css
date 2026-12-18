@@ -40,3 +40,9 @@ tr.job{cursor:pointer}tr.sel td{background:#fff8e6!important}
 @media(max-width:900px){body{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:0;z-index:20;width:var(--side);transform:translateX(-100%);transition:transform .2s}body.nav-open .sidebar{transform:none;box-shadow:0 0 0 100vmax rgba(8,20,34,.55)}.burger{display:inline-block}.topbar,.content{padding-left:16px;padding-right:16px}.grid2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 .lines td:nth-child(2){min-width:240px}.lines td:nth-child(2) input{min-width:220px}.lines td{padding:10px 12px}.lines th{padding:10px 12px}
+/* compatibility for the original MyEGL admin pages that keep their own inline styles */
+main.content{margin:0;max-width:1480px;padding:28px 32px 56px}
+header.topbar{color:var(--ink);justify-content:flex-start}header.topbar a{color:inherit}
+main.content .panel{border-radius:12px;box-shadow:none;border-color:var(--line)}
+main.content h1{font-size:1.75rem;line-height:1.25}
+@media(max-width:900px){main.content{padding:20px 16px 48px}}
