@@ -14,7 +14,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;background:#e6eef5}.pill.warn{background:#fdecc8;color:#7a4a00}
 #msg{padding:12px 14px;border-radius:8px;background:#fff;border:1px solid var(--line)}#msg.err{background:#fdecec;border-color:#f5c2c2}.hidden{display:none}
 </style></head>
-<body><header><span><img src="/egl-mark.png" alt=""><strong>ERSY GLOBAL <span style="color:#e0b35a">| Admin</span></strong></span><nav><a href="/myegl/">MyEGL home</a><a href="/myegl/admin/jobs/">Jobs and margin</a><a href="/myegl/customers/">Customers</a><a href="/myegl/payments/">Payments</a><a href="#" id="signout">Sign out</a></nav></header>
+<body><header><span><img src="/egl-mark.png" alt=""><strong>ERSY GLOBAL <span style="color:#e0b35a">| Admin</span></strong></span><nav><a href="/myegl/">MyEGL home</a><a href="/myegl/admin/jobs/">Jobs and margin</a><a href="/myegl/admin/finance/">Finance</a><a href="/myegl/customers/">Customers</a><a href="/myegl/payments/">Payments</a><a href="#" id="signout">Sign out</a></nav></header>
 <main><h1>Admin dashboard</h1><p class="muted">Today at a glance. Figures update each time you open this page.</p>
 <p id="msg" role="status">Loading…</p>
 <div id="app" class="hidden">
@@ -23,6 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left
 <a class="tile" href="/myegl/customers/">New quote<small>Open the order workspace</small></a>
 <a class="tile" href="/myegl/customers/">New job<small>Customer requests</small></a>
 <a class="tile" href="/myegl/customers/">New invoice<small>From a job</small></a>
+<a class="tile" href="/myegl/admin/finance/">Finance<small>Owed, received, monthly totals</small></a>
 <a class="tile" href="/myegl/payments/">Payments<small>PayPal and receipts</small></a>
 <a class="tile" href="/myegl/">Approve customers<small>Registrations</small></a></div>
 <div class="stats" id="stats"></div>
