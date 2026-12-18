@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218b"></head>
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218d"></head>
 <body data-page="dashboard" data-title="Dashboard"><div id="content" class="content">
 <div class="page-head"><h1>Dashboard</h1><p>Where your business stands today. Figures refresh each time you open the page.</p></div>
 <p id="msg" class="notice" role="status">Loading…</p>
@@ -11,12 +11,13 @@
 <a href="/myegl/admin/jobs/">Enquiries and jobs<small>Set stages, add costs, see margin</small></a>
 <a href="/myegl/customers/">Quotations and shipments<small>Prepare a quote, invoice, update tracking</small></a>
 <a href="/myegl/admin/finance/">Finance overview<small>Who owes you, what you received</small></a>
+<a href="/myegl/admin/payables/">Supplier invoices<small>What you owe partners</small></a>
 <a href="/myegl/">Approve customers<small>Registrations waiting for you</small></a>
 <a href="/myegl/payments/">PayPal and payments<small>Connection and receipts</small></a></div></section>
 <section class="card"><h2>Needs your attention</h2><div class="scroll"><table id="attn"><thead><tr><th>What</th><th>Reference</th><th>Customer</th><th>Detail</th></tr></thead><tbody></tbody></table></div></section>
 <section class="card"><h2>Active jobs</h2><div class="scroll"><table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Quote</th><th>Shipment</th><th>Payment</th><th class="num">Amount</th><th>Updated</th></tr></thead><tbody></tbody></table></div></section>
 </div></div>
-<script src="/myegl/admin/shell.js?v=20261218a"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+<script src="/myegl/admin/shell.js?v=20261218d"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
 const {createClient}=window.supabase;
 const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -36,11 +37,11 @@ const fromQuote={not_quoted:'new',draft:'new',pending:'quoted',approved:'approve
 const stageOf=j=>j.admin_stage||fromQuote[j.quote_status]||'new';
 async function main(){
   if(!await guard())return;
-  const [jobsR,invR,custR]=await Promise.all([
+  const [jobsR,invR,custR,billR]=await Promise.all([
     supabase.from('portal_jobs').select('id,reference,customer_email,origin,destination,currency,quoted_total,quote_status,admin_stage,payment_status,shipment_status,quotation_sent_at,archived_at,closed_at,updated_at').order('updated_at',{ascending:false}).limit(500),
     supabase.from('myegl_invoices').select('invoice_number,customer_email,currency,total,amount_paid,status,due_date').limit(500),
-    supabase.from('portal_customers').select('id,review_status').limit(1000)]);
-  const err=jobsR.error||invR.error||custR.error;if(err){msg('Unable to load data: '+err.message,true);return}
+    supabase.from('portal_customers').select('id,review_status').limit(1000),supabase.from('myegl_supplier_invoices').select('supplier_name,invoice_number,currency,amount,due_date,status').eq('status','unpaid').limit(500)]);
+  const err=jobsR.error||invR.error||custR.error||billR.error;if(err){msg('Unable to load data: '+err.message,true);return}
   const jobs=jobsR.data||[],inv=invR.data||[],cust=custR.data||[],now=Date.now();
   const live=jobs.filter(j=>!j.archived_at&&!j.closed_at);
   const active=live.filter(j=>j.shipment_status!=='delivered');
@@ -51,11 +52,13 @@ async function main(){
   const today=new Date().toISOString().slice(0,10);
   const overdue=unpaid.filter(i=>i.due_date&&i.due_date<today);
   const pendingCust=cust.filter(c=>c.review_status==='pending');
+  const bills=billR.data||[],billsLate=bills.filter(b=>b.due_date&&b.due_date<today);
   kpi(awaitingQuote.length,'Requests waiting for a quote','quote',awaitingQuote.length?'warn':'');
   kpi(quotesOut.length,'Quotes awaiting customer reply','clock');
   kpi(active.length,'Active jobs','box');
   kpi(unpaid.length,'Unpaid invoices','money',overdue.length?'warn':'ok');
   kpi(pendingCust.length,'Customers awaiting approval','users',pendingCust.length?'warn':'');
+  kpi(bills.length,'Supplier invoices to pay','file',billsLate.length?'warn':'');
   const stages=[['new','New','#1d4e89'],['quoted','Quoted','#c4912a'],['follow','Follow-up','#a85f00'],['approved','Approved','#1f7a4d'],['lost','Lost','#9aa9b9']];
   const cnt={};for(const j of live){let s=stageOf(j);if(s.startsWith('follow'))s='follow';cnt[s]=(cnt[s]||0)+1}
   const tot=live.length||1;
@@ -66,6 +69,7 @@ async function main(){
   for(const j of awaitingQuote)row(ab,[chip('Needs quote','warn'),j.reference||'—',j.customer_email||'—',(j.origin||'?')+' → '+(j.destination||'?')]);
   for(const j of stale)row(ab,[chip('Follow up quote','warn'),j.reference||'—',j.customer_email||'—','Sent '+Math.floor((now-new Date(j.quotation_sent_at))/DAY)+' days ago, no reply']);
   for(const i of overdue)row(ab,[chip('Overdue invoice','bad'),i.invoice_number,i.customer_email||'—',(i.currency||'AED')+' '+fmt(num(i.total)-num(i.amount_paid))+', due '+i.due_date]);
+  for(const b of billsLate)row(ab,[chip('Overdue supplier bill','bad'),b.invoice_number||'—',b.supplier_name,b.currency+' '+fmt(b.amount)+', due '+b.due_date]);
   for(const c of pendingCust.slice(0,5))row(ab,[chip('Approve customer','warn'),'—','Registration waiting','Open Registrations to approve']);
   if(!ab.rows.length){const tr=row(ab,['Nothing needs your attention right now.','','','']);tr.firstChild.className='empty';}
   const jb=$('jobs').tBodies[0];

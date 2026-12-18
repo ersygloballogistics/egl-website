@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/payables/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supplier invoices | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218d"></head>
+<body data-page="payables" data-title="Supplier invoices"><div id="content" class="content">
+<div class="page-head"><h1>Supplier invoices</h1><p>What you owe partners such as Scanlink and ALSI. Record each bill, link it to a job if you want, and mark it paid. Amounts stay in their own currency.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
+<div id="app" class="hidden">
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2>Add a supplier invoice</h2><form class="pad" id="form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
+<label>Supplier<input id="f_supplier" required maxlength="120" placeholder="e.g. Scanlink"></label>
+<label>Their invoice number<input id="f_no" maxlength="60"></label>
+<label>Amount<input id="f_amount" type="number" min="0" step="0.01" required></label>
+<label>Currency<select id="f_cur"><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+<label>Invoice date<input id="f_issue" type="date"></label>
+<label>Due date<input id="f_due" type="date"></label>
+<label>Job (optional)<select id="f_job"><option value="">Not linked to a job</option></select></label>
+<label>Note<input id="f_notes" maxlength="1000"></label>
+<div><button type="submit">Save supplier invoice</button></div></form></section>
+<section class="card"><div class="toolbar"><label>Show <select id="filter"><option value="unpaid">Unpaid</option><option value="all">All</option><option value="paid">Paid</option></select></label></div>
+<div class="scroll"><table id="bills"><thead><tr><th>Supplier</th><th>Invoice</th><th>Job</th><th>Due</th><th>Status</th><th class="num">Amount</th><th></th></tr></thead><tbody></tbody></table></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218d"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+const {createClient}=window.supabase;
+const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+
+
+function kpi(n,t,icon,kind){const d=el('div','','kpi money'+(kind?' '+kind:''));const ic=el('div','','ic');ic.innerHTML=EGL.icon(icon);const b=el('div');b.append(el('b',n),el('span',t));d.append(ic,b);$('kpis').append(d)}
+let bills=[],jobs=[];
+const today=()=>new Date().toISOString().slice(0,10);
+const jobRef=id=>(jobs.find(j=>j.id===id)||{}).reference||'—';
+function render(){
+  $('kpis').replaceChildren();
+  const unpaid=bills.filter(b=>b.status==='unpaid');
+  const cur=[...new Set(unpaid.map(b=>b.currency))].sort();
+  for(const c of cur){const t=unpaid.filter(b=>b.currency===c).reduce((a,b)=>a+num(b.amount),0);const od=unpaid.filter(b=>b.currency===c&&b.due_date&&b.due_date<today()).reduce((a,b)=>a+num(b.amount),0);
+    kpi(c+' '+fmt(t),'You owe suppliers','clock',od>0?'warn':'');if(od>0)kpi(c+' '+fmt(od),'Overdue to suppliers','alert','warn')}
+  if(!cur.length)kpi('Nothing','owed to suppliers','check','ok');
+  const f=$('filter').value,tb=$('bills').tBodies[0];tb.replaceChildren();
+  const shown=bills.filter(b=>f==='all'||b.status===f);
+  for(const b of shown){
+    const late=b.status==='unpaid'&&b.due_date&&b.due_date<today();
+    const tr=row(tb,[b.supplier_name,b.invoice_number||'—',jobRef(b.job_id),b.due_date||'—',late?chip('Overdue','bad'):chip(b.status==='paid'?'Paid '+(b.paid_on||''):'Unpaid',b.status==='paid'?'ok':'warn'),b.currency+' '+fmt(b.amount),''],[5]);
+    const td=tr.lastChild;
+    if(b.status==='unpaid'){const pay=el('button','Mark paid','sec');pay.type='button';pay.addEventListener('click',async()=>{const d=prompt('Date you paid (YYYY-MM-DD)',today());if(!d)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){msg('Use the date format YYYY-MM-DD.',true);return}
+      const {error}=await supabase.from('myegl_supplier_invoices').update({status:'paid',paid_on:d}).eq('id',b.id);if(error){msg('Could not mark it paid: '+error.message,true);return}b.status='paid';b.paid_on=d;msg('Marked as paid.');render()});td.append(pay)}
+    const del=el('button','Delete','sec');del.type='button';del.style.marginLeft='8px';del.addEventListener('click',async()=>{if(!confirm('Delete this supplier invoice? This cannot be undone.'))return;const {error}=await supabase.from('myegl_supplier_invoices').delete().eq('id',b.id);if(error){msg('Could not delete it: '+error.message,true);return}bills=bills.filter(x=>x.id!==b.id);msg('Deleted.');render()});td.append(del)}
+  if(!shown.length){const tr=row(tb,['No supplier invoices here yet. Add one above.','','','','','','']);tr.firstChild.className='empty'}
+}
+$('filter').addEventListener('change',render);
+$('form').addEventListener('submit',async e=>{e.preventDefault();
+  const rec={supplier_name:$('f_supplier').value.trim(),invoice_number:$('f_no').value.trim()||null,amount:num($('f_amount').value),currency:$('f_cur').value,issue_date:$('f_issue').value||null,due_date:$('f_due').value||null,job_id:$('f_job').value||null,notes:$('f_notes').value.trim()||null};
+  if(!rec.supplier_name||!(rec.amount>=0)){msg('Enter the supplier and an amount of 0 or more.',true);return}
+  const {data,error}=await supabase.from('myegl_supplier_invoices').insert(rec).select().single();if(error){msg('Could not save: '+error.message,true);return}
+  bills.unshift(data);$('form').reset();msg('Supplier invoice saved.');render()});
+async function main(){
+  if(!await guard())return;
+  const [b,j]=await Promise.all([supabase.from('myegl_supplier_invoices').select('*').order('created_at',{ascending:false}).limit(1000),supabase.from('portal_jobs').select('id,reference').order('created_at',{ascending:false}).limit(500)]);
+  const err=b.error||j.error;if(err){msg('Unable to load data: '+err.message,true);return}
+  bills=b.data||[];jobs=j.data||[];
+  for(const x of jobs){const o=el('option',x.reference||x.id);o.value=x.id;$('f_job').append(o)}
+  $('msg').classList.add('hidden');$('app').classList.remove('hidden');render();
+}
+main().catch(e=>msg('Something went wrong: '+e.message,true));
+</script></body></html>
