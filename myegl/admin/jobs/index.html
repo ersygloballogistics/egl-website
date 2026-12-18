@@ -1,59 +1,53 @@
 <!doctype html>
 <html lang="en"><head><meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/jobs/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jobs and margin | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<style>
-:root{font-family:system-ui,Arial,sans-serif;color:#102a43;background:#f4f8fa;--navy:#0b2239;--gold:#c4912a;--line:#d9e2ec}*{box-sizing:border-box}body{margin:0}
-header{background:var(--navy);color:#fff;padding:16px max(20px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:3px solid var(--gold)}header a{color:#f0d595;text-decoration:none;margin-left:16px}header img{height:30px;vertical-align:middle;margin-right:10px}
-main{max-width:1160px;margin:26px auto;padding:0 18px}h1{margin:0 0 4px;font-size:1.6rem}h2{font-size:1.1rem;margin:0 0 10px}.muted{color:#52667a;margin:0 0 18px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
-.tile{display:block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:14px 16px;font-weight:600;border-left:4px solid var(--gold)}.tile small{display:block;font-weight:400;color:#cbd5e1;margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat b{display:block;font-size:1.9rem;color:var(--navy)}.stat span{color:#52667a;font-size:.92rem}.stat.warn b{color:#b45309}
-.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f6;white-space:nowrap}th{color:#52667a;font-weight:600;background:#f8fafc}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;background:#e6eef5}.pill.warn{background:#fdecc8;color:#7a4a00}
-.lines input,.lines select,select.stage,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}.lines input{width:100%}button{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}button.sec{background:#e6eef5;color:var(--navy)}tr.sel td{background:#fff8e6}tbody tr.job{cursor:pointer}.margin{font-size:1.1rem}.neg{color:#b91c1c}.pos{color:#166534}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}#msg{padding:12px 14px;border-radius:8px;background:#fff;border:1px solid var(--line)}#msg.err{background:#fdecec;border-color:#f5c2c2}.hidden{display:none}
-</style></head>
-<body><header><span><img src="/egl-mark.png" alt=""><strong>ERSY GLOBAL <span style="color:#e0b35a">| Admin</span></strong></span><nav><a href="/myegl/admin/">Dashboard</a><a href="/myegl/admin/finance/">Finance</a><a href="/myegl/customers/">Customers</a><a href="/myegl/payments/">Payments</a><a href="#" id="signout">Sign out</a></nav></header>
-<main><h1>Jobs and margin</h1><p class="muted">Track each enquiry from new to won or lost, and record sale and cost lines to see your margin before and after you quote.</p>
-<p id="msg" role="status">Loading…</p>
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/jobs/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enquiries and jobs | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218b"></head>
+<body data-page="jobs" data-title="Enquiries and jobs"><div id="content" class="content">
+<div class="page-head"><h1>Enquiries and jobs</h1><p>Move each enquiry from new to won or lost. Click a job to record what you charge and what you pay, and see your margin.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
 <div id="app" class="hidden">
-<section class="panel"><h2>Enquiries and jobs</h2><label>Show <select id="filter"><option value="open">Open</option><option value="all">All</option><option value="new">New</option><option value="quoted">Quoted</option><option value="follow">Follow-up</option><option value="approved">Approved</option><option value="lost">Lost</option></select></label>
-<table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Stage</th><th>Quote</th><th>Sale</th><th>Cost</th><th>Margin</th></tr></thead><tbody></tbody></table></section>
-<section class="panel hidden" id="detail"><h2 id="dtitle"></h2><p class="muted" id="dmeta"></p>
-<div class="grid2"><div><h2>Sale and cost lines</h2><table class="lines" id="lines"><thead><tr><th>Type</th><th>Description</th><th>Qty</th><th>Unit</th><th></th></tr></thead><tbody></tbody></table>
-<p><button id="addline" class="sec" type="button">+ Add line</button></p><p class="margin" id="margin"></p></div>
-<div><h2>Notes</h2><textarea id="notes" rows="6" style="width:100%" maxlength="2000" placeholder="Private notes, visible only to you"></textarea><p><button id="savenotes" type="button">Save notes</button> <a id="wslink" href="/myegl/customers/">Open in order workspace to quote, invoice and ship →</a></p></div></div></section>
-</div></main>
-<script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+<section class="card"><div class="toolbar"><label>Show <select id="filter"><option value="open">Open enquiries</option><option value="all">All</option><option value="new">New</option><option value="quoted">Quoted</option><option value="follow">Follow-up</option><option value="approved">Approved</option><option value="lost">Lost</option></select></label></div>
+<div class="scroll"><table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Stage</th><th>Quote</th><th class="num">Sale</th><th class="num">Cost</th><th class="num">Margin</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card hidden" id="detail"><h2 id="dtitle"></h2><div class="pad"><p id="dmeta" style="margin-top:0;color:var(--muted)"></p>
+<div class="grid2"><div><h3 style="margin:0 0 10px">Sale and cost lines</h3><div class="scroll"><table class="lines" id="lines"><thead><tr><th>Type</th><th>Description</th><th>Qty</th><th>Unit amount</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><button id="addline" class="sec" type="button">Add a line</button></p><p id="margin" style="font-size:1.1rem;font-weight:600"></p></div>
+<div><h3 style="margin:0 0 10px">Private notes</h3><textarea id="notes" rows="7" style="width:100%" maxlength="2000" placeholder="Only you can see these notes"></textarea><p><button id="savenotes" type="button">Save notes</button> <a class="btn sec" id="wslink" href="/myegl/customers/">Quote, invoice and ship in the order workspace</a></p></div></div></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218a"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
 const {createClient}=window.supabase;
 const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+
 const STAGES=[['new','New'],['quoted','Quoted'],['follow_up_1','Follow-up 1'],['follow_up_2','Follow-up 2'],['follow_up_3','Follow-up 3'],['approved','Approved'],['lost','Lost']];
 const fromQuote={not_quoted:'new',draft:'new',pending:'quoted',approved:'approved',declined:'lost',expired:'lost',revision_requested:'quoted'};
 const stageOf=j=>j.admin_stage||fromQuote[j.quote_status]||'new';
-const num=v=>Number(v||0);
-const fmt=(c,v)=>(c||'AED')+' '+num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function msg(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':'';m.classList.remove('hidden')}
-$('signout').addEventListener('click',async e=>{e.preventDefault();await supabase.auth.signOut();location.href='/myegl/'});
+const money=(c,v)=>(c||'AED')+' '+fmt(v);
 let jobs=[],lines=[],sel=null;
 const total=(jid,kind)=>lines.filter(l=>l.job_id===jid&&l.kind===kind).reduce((a,l)=>a+num(l.qty)*num(l.unit_amount),0);
 function renderList(){
   const f=$('filter').value,tb=$('jobs').tBodies[0];tb.replaceChildren();
   const shown=jobs.filter(j=>{const s=stageOf(j);return f==='all'||(f==='open'&&!['approved','lost'].includes(s))||(f==='follow'&&s.startsWith('follow'))||s===f});
   for(const j of shown){
-    const tr=el('tr',undefined,'job'+(sel&&sel.id===j.id?' sel':''));
-    const st=el('select',undefined,'stage');st.setAttribute('aria-label','Stage for '+(j.reference||''));
+    const tr=el('tr','','job'+(sel&&sel.id===j.id?' sel':''));
+    const st=el('select');st.setAttribute('aria-label','Stage for '+(j.reference||''));
     for(const [v,t] of STAGES){const o=el('option',t);o.value=v;if(v===stageOf(j))o.selected=true;st.append(o)}
     st.addEventListener('click',e=>e.stopPropagation());
     st.addEventListener('change',async()=>{const {error}=await supabase.from('portal_jobs').update({admin_stage:st.value}).eq('id',j.id);if(error){msg('Could not save the stage: '+error.message,true);st.value=stageOf(j);return}j.admin_stage=st.value;msg('Stage saved.');renderList()});
     const sale=total(j.id,'sale'),cost=total(j.id,'cost'),m=sale-cost;
-    const mt=el('td',sale||cost?fmt(j.currency,m):'—');if(sale||cost)mt.className=m<0?'neg':'pos';
-    const std=el('td');std.append(st);
-    tr.append(el('td',j.reference||'—'),el('td',j.customer_email||'—'),el('td',(j.origin||'?')+' → '+(j.destination||'?')),std,el('td',String(j.quote_status||'—').replace(/_/g,' ')),el('td',sale?fmt(j.currency,sale):'—'),el('td',cost?fmt(j.currency,cost):'—'),mt);
-    tr.addEventListener('click',()=>{sel=j;renderList();renderDetail()});tb.append(tr)}
-  if(!shown.length){const tr=el('tr');const td=el('td','No jobs match this filter.');td.colSpan=8;tr.append(td);tb.append(tr)}
+    const mt=cell(sale||cost?money(j.currency,m):'—','num'+(sale||cost?(m<0?' neg':' pos'):''));
+    tr.append(cell(j.reference||'—'),cell(j.customer_email||'—'),cell((j.origin||'?')+' → '+(j.destination||'?')),cell(st),cell(chip(j.quote_status)),cell(sale?money(j.currency,sale):'—','num'),cell(cost?money(j.currency,cost):'—','num'),mt);
+    tr.addEventListener('click',()=>{sel=j;renderList();renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})});tb.append(tr)}
+  if(!shown.length){const tr=row(tb,['No jobs match this filter.','','','','','','','']);tr.firstChild.className='empty'}
 }
 function renderDetail(){
   if(!sel){$('detail').classList.add('hidden');return}
@@ -65,24 +59,22 @@ function renderDetail(){
     const tr=el('tr');
     const k=el('select');for(const [v,t] of [['sale','Sale'],['cost','Cost']]){const o=el('option',t);o.value=v;if(l.kind===v)o.selected=true;k.append(o)}
     const d=el('input');d.value=l.description;d.maxLength=200;d.setAttribute('aria-label','Description');
-    const q=el('input');q.type='number';q.min='0.01';q.step='0.01';q.value=l.qty;q.setAttribute('aria-label','Quantity');
-    const u=el('input');u.type='number';u.min='0';u.step='0.01';u.value=l.unit_amount;u.setAttribute('aria-label','Unit amount');
+    const q=el('input');q.type='number';q.min='0.01';q.step='0.01';q.value=l.qty;q.style.width='80px';q.setAttribute('aria-label','Quantity');
+    const u=el('input');u.type='number';u.min='0';u.step='0.01';u.value=l.unit_amount;u.style.width='120px';u.setAttribute('aria-label','Unit amount');
     const save=async()=>{const patch={kind:k.value,description:d.value.trim(),qty:num(q.value),unit_amount:num(u.value)};if(!patch.description||patch.qty<=0||patch.unit_amount<0){msg('Each line needs a description, a quantity above 0 and an amount of 0 or more.',true);return}
       const {error}=await supabase.from('myegl_job_lines').update(patch).eq('id',l.id);if(error){msg('Could not save the line: '+error.message,true);return}Object.assign(l,patch);msg('Line saved.');renderList();renderMargin()};
     for(const x of [k,d,q,u])x.addEventListener('change',save);
     const del=el('button','Remove','sec');del.type='button';del.addEventListener('click',async()=>{if(!confirm('Remove this line?'))return;const {error}=await supabase.from('myegl_job_lines').delete().eq('id',l.id);if(error){msg('Could not remove the line: '+error.message,true);return}lines=lines.filter(x=>x.id!==l.id);renderDetail();renderList()});
-    const cells=[k,d,q,u,del].map(x=>{const td=el('td');td.append(x);return td});tr.append(...cells);tb.append(tr)}
+    for(const x of [k,d,q,u,del])tr.append(cell(x));tb.append(tr)}
   renderMargin();
 }
 function renderMargin(){const sale=total(sel.id,'sale'),cost=total(sel.id,'cost'),m=sale-cost,p=sale?Math.round(m/sale*1000)/10:0;
-  const t=$('margin');t.textContent='Sale '+fmt(sel.currency,sale)+' − Cost '+fmt(sel.currency,cost)+' = Margin '+fmt(sel.currency,m)+(sale?' ('+p+'%)':'');t.className='margin '+(m<0?'neg':'pos')}
+  const t=$('margin');t.textContent='Sale '+money(sel.currency,sale)+' − Cost '+money(sel.currency,cost)+' = Margin '+money(sel.currency,m)+(sale?' ('+p+'%)':'');t.className=m<0?'neg':'pos'}
 $('filter').addEventListener('change',renderList);
 $('addline').addEventListener('click',async()=>{if(!sel)return;const {data,error}=await supabase.from('myegl_job_lines').insert({job_id:sel.id,kind:'sale',description:'New line',qty:1,unit_amount:0,currency:sel.currency||'AED'}).select().single();if(error){msg('Could not add the line: '+error.message,true);return}lines.push(data);renderDetail();renderList()});
 $('savenotes').addEventListener('click',async()=>{if(!sel)return;const v=$('notes').value.slice(0,2000);const {error}=await supabase.from('portal_jobs').update({admin_notes:v}).eq('id',sel.id);if(error){msg('Could not save notes: '+error.message,true);return}sel.admin_notes=v;msg('Notes saved.')});
 async function main(){
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return}
-  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return}
+  if(!await guard())return;
   const [j,l]=await Promise.all([supabase.from('portal_jobs').select('id,reference,customer_email,origin,destination,currency,quote_status,admin_stage,admin_notes,archived_at,updated_at').is('archived_at',null).order('updated_at',{ascending:false}).limit(500),supabase.from('myegl_job_lines').select('*').limit(5000)]);
   const err=j.error||l.error;if(err){msg('Unable to load data: '+err.message,true);return}
   jobs=j.data||[];lines=l.data||[];$('msg').classList.add('hidden');$('app').classList.remove('hidden');renderList();
