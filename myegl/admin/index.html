@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218e"></head>
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218f"></head>
 <body data-page="dashboard" data-title="Dashboard"><div id="content" class="content">
 <div class="page-head"><h1>Dashboard</h1><p>Where your business stands today. Figures refresh each time you open the page.</p></div>
 <p id="msg" class="notice" role="status">Loading…</p>
@@ -13,12 +13,13 @@
 <a href="/myegl/admin/finance/">Finance overview<small>Who owes you, what you received</small></a>
 <a href="/myegl/admin/payables/">Supplier invoices<small>What you owe partners</small></a>
 <a href="/myegl/admin/documents/">Documents<small>Files on every job</small></a>
+<a href="/myegl/admin/masters/">Suppliers and partners<small>Agents, carriers, brokers</small></a>
 <a href="/myegl/">Approve customers<small>Registrations waiting for you</small></a>
 <a href="/myegl/payments/">PayPal and payments<small>Connection and receipts</small></a></div></section>
 <section class="card"><h2>Needs your attention</h2><div class="scroll"><table id="attn"><thead><tr><th>What</th><th>Reference</th><th>Customer</th><th>Detail</th></tr></thead><tbody></tbody></table></div></section>
 <section class="card"><h2>Active jobs</h2><div class="scroll"><table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Quote</th><th>Shipment</th><th>Payment</th><th class="num">Amount</th><th>Updated</th></tr></thead><tbody></tbody></table></div></section>
 </div></div>
-<script src="/myegl/admin/shell.js?v=20261218e"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+<script src="/myegl/admin/shell.js?v=20261218f"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
 const {createClient}=window.supabase;
 const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
