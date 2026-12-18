@@ -323,6 +323,7 @@ $('profilePanel').classList.add('hidden');
 $('auth').classList.toggle('hidden',!!user);$('dashboard').classList.toggle('hidden',!user);
 if(!user){$('adminPanel').classList.add('hidden');$('rfqArea').classList.add('hidden');return;}
 $('portalHeading').textContent=user.app_metadata?.myegl_role==='admin'?'MyEGL Administrator Dashboard':'MyEGL Customer Portal';$('portalSubtitle').textContent=user.app_metadata?.myegl_role==='admin'?'Manage customer accounts, requests, quotations and shipments securely.':'Manage your quotations, approvals and shipment requests securely.';
+if(user.app_metadata?.myegl_role==='admin'&&!location.search&&!location.hash){location.replace('/myegl/admin/');return}
 if(user.app_metadata?.myegl_role==='admin'){$('rfqArea').classList.add('hidden');
  $('adminPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');const {data:customerInvoices,error:customerInvoiceError}=await supabase.from('myegl_invoices').select('id,job_id,invoice_number,status,total,currency,amount_paid,due_date,paid_at,payment_method,payment_reference').eq('customer_id',user.id);$('jobs').replaceChildren();msg('profileMsg','Administrator access verified. Manage customer accounts in the customer directory.');await loadAdmin();return;
 }
