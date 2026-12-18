@@ -4,9 +4,9 @@ const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
 const NAV=[['',[['Dashboard','/myegl/admin/','home','dashboard']]],
 ['Operations',[['Enquiries and jobs','/myegl/admin/jobs/','jobs','jobs'],['Quotations and shipments','/myegl/customers/','quote','ws']]],
 ['Customers',[['Customer directory','/myegl/customers/','users','cust'],['Registrations','/myegl/','check','reg']]],
-['Accounts',[['Finance overview','/myegl/admin/finance/','money','finance'],['PayPal and payments','/myegl/payments/','card','pay']]],
+['Accounts',[['Finance overview','/myegl/admin/finance/','money','finance'],['Supplier invoices','/myegl/admin/payables/','file','payables'],['PayPal and payments','/myegl/payments/','card','pay']]],
 ['Reports',[['Aging','/myegl/admin/finance/#aging','clock','r1'],['Monthly totals','/myegl/admin/finance/#months','chart','r2']]],
-['Coming next',[['Supplier invoices',0,'file'],['Documents',0,'box'],['Masters',0,'db']]]];
+['Coming next',[['Documents',0,'box'],['Masters',0,'db']]]];
 window.EGL={
  chip(text,kind){const s=String(text||'—').replace(/_/g,' ');let k=kind;if(!k){const t=s.toLowerCase();k=/paid|approved|delivered|complete|won|received/.test(t)?'ok':/lost|declin|overdue|late|reject|fail|void/.test(t)?'bad':/pending|quoted|follow|partial|review|new|issued|waiting/.test(t)?'warn':/transit|shipping|booked/.test(t)?'info':''}const e=document.createElement('span');e.className='chip'+(k?' '+k:'');e.textContent=s.charAt(0).toUpperCase()+s.slice(1);return e},
  icon:svg,
