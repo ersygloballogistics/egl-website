@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/documents/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documents | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218e"></head>
+<body data-page="documents" data-title="Documents"><div id="content" class="content">
+<div class="page-head"><h1>Documents</h1><p>Every file on every job in one place: customer uploads, packing lists, customs papers and invoices. Choose a job to add documents your customer will also see on their request.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
+<div id="app" class="hidden">
+<section class="card"><h2>Add documents to a job</h2><form class="pad" id="form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:end">
+<label>Job<select id="f_job" required><option value="">Choose a job</option></select></label>
+<label>Files (up to 5 at a time, 10 MB each)<input id="f_files" type="file" multiple required accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt"></label>
+<div><button type="submit" id="upload">Upload documents</button></div>
+<p class="muted" style="grid-column:1/-1;margin:0">Accepted: PDF, images, Word, Excel, CSV and text. A job can hold 20 files. The customer can see files you add to their job.</p></form></section>
+<section class="card"><div class="toolbar"><label>Job <select id="filter"><option value="">All jobs</option></select></label><label>Search <input id="q" type="search" placeholder="File name"></label></div>
+<div class="scroll"><table id="files"><thead><tr><th>File</th><th>Job</th><th>Customer</th><th>Added by</th><th>Added</th><th class="num">Size</th><th></th></tr></thead><tbody></tbody></table></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218e"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+const {createClient}=window.supabase;
+const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+
+
+
+let files=[],jobs=[];
+const job=id=>jobs.find(j=>j.id===id)||{};
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function render(){
+  const f=$('filter').value,q=$('q').value.trim().toLowerCase(),tb=$('files').tBodies[0];tb.replaceChildren();
+  const shown=files.filter(x=>(!f||x.job_id===f)&&(!q||String(x.file_name).toLowerCase().includes(q)));
+  for(const x of shown){
+    const j=job(x.job_id);
+    const tr=row(tb,[x.file_name,j.reference||'—',j.customer_email||'—',x.uploaded_by==='ersy'?'ERSY GLOBAL':'Customer',new Date(x.uploaded_at).toLocaleDateString('en-GB'),kb(x.size_bytes),''],[5]);
+    const b=el('button','Download','sec');b.type='button';
+    b.addEventListener('click',async()=>{b.disabled=true;const {data,error}=await supabase.storage.from('rfq-files').createSignedUrl(x.storage_path,300,{download:x.file_name});b.disabled=false;if(error||!data?.signedUrl){msg('Unable to open the file. Please try again.',true);return}window.open(data.signedUrl,'_blank','noopener')});
+    tr.lastChild.append(b)}
+  if(!shown.length){const tr=row(tb,['No documents match.','','','','','','']);tr.firstChild.className='empty'}
+}
+$('filter').addEventListener('change',render);$('q').addEventListener('input',render);
+$('form').addEventListener('submit',async e=>{e.preventDefault();
+  const list=[...$('f_files').files];if(!$('f_job').value||!list.length)return;
+  if(list.length>5){msg('Choose up to 5 files at a time.',true);return}
+  const fd=new FormData();fd.append('job_id',$('f_job').value);for(const f of list)fd.append('files',f);
+  $('upload').disabled=true;msg('Uploading…');
+  const {data,error}=await supabase.functions.invoke('myegl-add-files',{body:fd});$('upload').disabled=false;
+  if(error){let m='The upload failed. Please try again.';try{const j=await error.context.json();m=j.error||j.message||m}catch(_){}msg(m,true);return}
+  const rej=data?.rejected?.length?' ('+data.rejected.length+' not accepted)':'';msg((data?.saved||0)+' file(s) uploaded'+rej+'.');$('form').reset();await load()});
+async function load(){
+  const r=await supabase.from('myegl_job_files').select('id,job_id,storage_path,file_name,size_bytes,uploaded_at,uploaded_by').order('uploaded_at',{ascending:false}).limit(1000);
+  if(r.error){msg('Unable to load documents: '+r.error.message,true);return}files=r.data||[];render()}
+async function main(){
+  if(!await guard())return;
+  const j=await supabase.from('portal_jobs').select('id,reference,customer_email').order('created_at',{ascending:false}).limit(500);
+  if(j.error){msg('Unable to load jobs: '+j.error.message,true);return}jobs=j.data||[];
+  for(const x of jobs){for(const id of ['f_job','filter']){const o=el('option',(x.reference||x.id)+(x.customer_email?' · '+x.customer_email:''));o.value=x.id;$(id).append(o)}}
+  await load();$('msg').classList.add('hidden');$('app').classList.remove('hidden');
+}
+main().catch(e=>msg('Something went wrong: '+e.message,true));
+</script></body></html>
