@@ -1,55 +1,44 @@
 <!doctype html>
 <html lang="en"><head><meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<style>
-:root{font-family:system-ui,Arial,sans-serif;color:#102a43;background:#f4f8fa;--navy:#0b2239;--gold:#c4912a;--line:#d9e2ec}*{box-sizing:border-box}body{margin:0}
-header{background:var(--navy);color:#fff;padding:16px max(20px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:3px solid var(--gold)}header a{color:#f0d595;text-decoration:none;margin-left:16px}header img{height:30px;vertical-align:middle;margin-right:10px}
-main{max-width:1160px;margin:26px auto;padding:0 18px}h1{margin:0 0 4px;font-size:1.6rem}h2{font-size:1.1rem;margin:0 0 10px}.muted{color:#52667a;margin:0 0 18px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
-.tile{display:block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:14px 16px;font-weight:600;border-left:4px solid var(--gold)}.tile small{display:block;font-weight:400;color:#cbd5e1;margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat b{display:block;font-size:1.9rem;color:var(--navy)}.stat span{color:#52667a;font-size:.92rem}.stat.warn b{color:#b45309}
-.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f6;white-space:nowrap}th{color:#52667a;font-weight:600;background:#f8fafc}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;background:#e6eef5}.pill.warn{background:#fdecc8;color:#7a4a00}
-#msg{padding:12px 14px;border-radius:8px;background:#fff;border:1px solid var(--line)}#msg.err{background:#fdecec;border-color:#f5c2c2}.hidden{display:none}
-</style></head>
-<body><header><span><img src="/egl-mark.png" alt=""><strong>ERSY GLOBAL <span style="color:#e0b35a">| Admin</span></strong></span><nav><a href="/myegl/">MyEGL home</a><a href="/myegl/admin/jobs/">Jobs and margin</a><a href="/myegl/admin/finance/">Finance</a><a href="/myegl/customers/">Customers</a><a href="/myegl/payments/">Payments</a><a href="#" id="signout">Sign out</a></nav></header>
-<main><h1>Admin dashboard</h1><p class="muted">Today at a glance. Figures update each time you open this page.</p>
-<p id="msg" role="status">Loading…</p>
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218b"></head>
+<body data-page="dashboard" data-title="Dashboard"><div id="content" class="content">
+<div class="page-head"><h1>Dashboard</h1><p>Where your business stands today. Figures refresh each time you open the page.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
 <div id="app" class="hidden">
-<div class="tiles" aria-label="Shortcuts">
-<a class="tile" href="/myegl/admin/jobs/">Enquiries and margin<small>Stages, cost lines, margin</small></a>
-<a class="tile" href="/myegl/customers/">New quote<small>Open the order workspace</small></a>
-<a class="tile" href="/myegl/customers/">New job<small>Customer requests</small></a>
-<a class="tile" href="/myegl/customers/">New invoice<small>From a job</small></a>
-<a class="tile" href="/myegl/admin/finance/">Finance<small>Owed, received, monthly totals</small></a>
-<a class="tile" href="/myegl/payments/">Payments<small>PayPal and receipts</small></a>
-<a class="tile" href="/myegl/">Approve customers<small>Registrations</small></a></div>
-<div class="stats" id="stats"></div>
-<section class="panel"><h2>Needs attention</h2><table id="attn"><thead><tr><th>What</th><th>Reference</th><th>Customer</th><th>Detail</th></tr></thead><tbody></tbody></table></section>
-<section class="panel"><h2>Active jobs</h2><table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Quote</th><th>Shipment</th><th>Payment</th><th>Amount</th><th>Updated</th></tr></thead><tbody></tbody></table></section>
-</div></main>
-<script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2>Enquiry pipeline</h2><div class="pad"><div class="pipeline" id="pipe" role="img" aria-label="Pipeline by stage"></div><div class="legend" id="legend"></div></div></section>
+<section class="card"><h2>Quick actions</h2><div class="actions">
+<a href="/myegl/admin/jobs/">Enquiries and jobs<small>Set stages, add costs, see margin</small></a>
+<a href="/myegl/customers/">Quotations and shipments<small>Prepare a quote, invoice, update tracking</small></a>
+<a href="/myegl/admin/finance/">Finance overview<small>Who owes you, what you received</small></a>
+<a href="/myegl/">Approve customers<small>Registrations waiting for you</small></a>
+<a href="/myegl/payments/">PayPal and payments<small>Connection and receipts</small></a></div></section>
+<section class="card"><h2>Needs your attention</h2><div class="scroll"><table id="attn"><thead><tr><th>What</th><th>Reference</th><th>Customer</th><th>Detail</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card"><h2>Active jobs</h2><div class="scroll"><table id="jobs"><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Quote</th><th>Shipment</th><th>Payment</th><th class="num">Amount</th><th>Updated</th></tr></thead><tbody></tbody></table></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218a"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
 const {createClient}=window.supabase;
 const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
-const money=(c,v)=>(c||'AED')+' '+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const label=s=>String(s||'—').replace(/_/g,' ');
-const DAY=864e5;
-function msg(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':'';m.classList.remove('hidden')}
-$('signout').addEventListener('click',async e=>{e.preventDefault();await supabase.auth.signOut();location.href='/myegl/'});
-function row(tb,cells){const tr=el('tr');for(const c of cells)tr.append(typeof c==='string'?el('td',c):c);tb.append(tr)}
-function pill(t,warn){const td=el('td');td.append(el('span',label(t),'pill'+(warn?' warn':'')));return td}
-function stat(n,t,warn){const d=el('div',undefined,'stat'+(warn?' warn':''));d.append(el('b',String(n)),el('span',t));$('stats').append(d)}
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+function kpi(n,t,icon,kind,money){const d=el('div','','kpi'+(kind?' '+kind:'')+(money?' money':''));const ic=el('div','','ic');ic.innerHTML=EGL.icon(icon);const b=el('div');b.append(el('b',String(n)),el('span',t));d.append(ic,b);$('kpis').append(d)}
+const fromQuote={not_quoted:'new',draft:'new',pending:'quoted',approved:'approved',declined:'lost',expired:'lost',revision_requested:'quoted'};
+const stageOf=j=>j.admin_stage||fromQuote[j.quote_status]||'new';
 async function main(){
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return}
-  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return}
+  if(!await guard())return;
   const [jobsR,invR,custR]=await Promise.all([
-    supabase.from('portal_jobs').select('id,reference,customer_email,origin,destination,currency,quoted_total,quote_status,customer_decision,payment_status,shipment_status,quotation_sent_at,archived_at,closed_at,updated_at,created_at').order('updated_at',{ascending:false}).limit(500),
-    supabase.from('myegl_invoices').select('id,invoice_number,customer_email,currency,total,amount_paid,status,due_date,issued_at').limit(500),
+    supabase.from('portal_jobs').select('id,reference,customer_email,origin,destination,currency,quoted_total,quote_status,admin_stage,payment_status,shipment_status,quotation_sent_at,archived_at,closed_at,updated_at').order('updated_at',{ascending:false}).limit(500),
+    supabase.from('myegl_invoices').select('invoice_number,customer_email,currency,total,amount_paid,status,due_date').limit(500),
     supabase.from('portal_customers').select('id,review_status').limit(1000)]);
   const err=jobsR.error||invR.error||custR.error;if(err){msg('Unable to load data: '+err.message,true);return}
   const jobs=jobsR.data||[],inv=invR.data||[],cust=custR.data||[],now=Date.now();
@@ -62,20 +51,26 @@ async function main(){
   const today=new Date().toISOString().slice(0,10);
   const overdue=unpaid.filter(i=>i.due_date&&i.due_date<today);
   const pendingCust=cust.filter(c=>c.review_status==='pending');
-  stat(awaitingQuote.length,'Requests waiting for a quote',awaitingQuote.length>0);
-  stat(quotesOut.length,'Quotes awaiting customer reply');
-  stat(active.length,'Active jobs');
-  stat(unpaid.length,'Unpaid invoices',overdue.length>0);
-  stat(pendingCust.length,'Customers awaiting approval',pendingCust.length>0);
+  kpi(awaitingQuote.length,'Requests waiting for a quote','quote',awaitingQuote.length?'warn':'');
+  kpi(quotesOut.length,'Quotes awaiting customer reply','clock');
+  kpi(active.length,'Active jobs','box');
+  kpi(unpaid.length,'Unpaid invoices','money',overdue.length?'warn':'ok');
+  kpi(pendingCust.length,'Customers awaiting approval','users',pendingCust.length?'warn':'');
+  const stages=[['new','New','#1d4e89'],['quoted','Quoted','#c4912a'],['follow','Follow-up','#a85f00'],['approved','Approved','#1f7a4d'],['lost','Lost','#9aa9b9']];
+  const cnt={};for(const j of live){let s=stageOf(j);if(s.startsWith('follow'))s='follow';cnt[s]=(cnt[s]||0)+1}
+  const tot=live.length||1;
+  for(const [k,l,c] of stages){const n=cnt[k]||0;if(n){const i=el('i');i.style.width=(n/tot*100)+'%';i.style.background=c;i.title=l+': '+n;$('pipe').append(i)}
+    const s=el('span');const sw=el('s');sw.style.background=c;s.append(sw,l+' ',el('b',String(n)));$('legend').append(s)}
+  if(!live.length)$('legend').append(el('span','No open enquiries yet.'));
   const ab=$('attn').tBodies[0];
-  for(const j of awaitingQuote)row(ab,[pill('Needs quote',true),j.reference||'—',j.customer_email||'—',(j.origin||'?')+' → '+(j.destination||'?')]);
-  for(const j of stale)row(ab,[pill('Follow up quote',true),j.reference||'—',j.customer_email||'—','Sent '+Math.floor((now-new Date(j.quotation_sent_at))/DAY)+' days ago, no reply']);
-  for(const i of overdue)row(ab,[pill('Overdue invoice',true),i.invoice_number,i.customer_email||'—',money(i.currency,Number(i.total)-Number(i.amount_paid||0))+' due '+i.due_date]);
-  for(const c of pendingCust.slice(0,5))row(ab,[pill('Approve customer',true),'—','Registration waiting','Open MyEGL to approve']);
-  if(!ab.rows.length)row(ab,['Nothing needs attention right now.','','','']);
+  for(const j of awaitingQuote)row(ab,[chip('Needs quote','warn'),j.reference||'—',j.customer_email||'—',(j.origin||'?')+' → '+(j.destination||'?')]);
+  for(const j of stale)row(ab,[chip('Follow up quote','warn'),j.reference||'—',j.customer_email||'—','Sent '+Math.floor((now-new Date(j.quotation_sent_at))/DAY)+' days ago, no reply']);
+  for(const i of overdue)row(ab,[chip('Overdue invoice','bad'),i.invoice_number,i.customer_email||'—',(i.currency||'AED')+' '+fmt(num(i.total)-num(i.amount_paid))+', due '+i.due_date]);
+  for(const c of pendingCust.slice(0,5))row(ab,[chip('Approve customer','warn'),'—','Registration waiting','Open Registrations to approve']);
+  if(!ab.rows.length){const tr=row(ab,['Nothing needs your attention right now.','','','']);tr.firstChild.className='empty';}
   const jb=$('jobs').tBodies[0];
-  for(const j of active.slice(0,25))row(jb,[j.reference||'—',j.customer_email||'—',(j.origin||'?')+' → '+(j.destination||'?'),pill(j.quote_status),pill(j.shipment_status),pill(j.payment_status),money(j.currency,j.quoted_total),new Date(j.updated_at).toLocaleDateString('en-GB')]);
-  if(!jb.rows.length)row(jb,['No active jobs.','','','','','','','']);
+  for(const j of active.slice(0,25))row(jb,[j.reference||'—',j.customer_email||'—',(j.origin||'?')+' → '+(j.destination||'?'),chip(j.quote_status),chip(j.shipment_status),chip(j.payment_status),(j.currency||'AED')+' '+fmt(j.quoted_total),new Date(j.updated_at).toLocaleDateString('en-GB')],[6]);
+  if(!jb.rows.length){const tr=row(jb,['No active jobs.','','','','','','','']);tr.firstChild.className='empty'}
   $('msg').classList.add('hidden');$('app').classList.remove('hidden');
 }
 main().catch(e=>msg('Something went wrong: '+e.message,true));
