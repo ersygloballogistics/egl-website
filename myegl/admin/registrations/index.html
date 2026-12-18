@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.ersygloballogistics.com/myegl/admin/registrations/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registrations | ERSY GLOBAL</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="stylesheet" href="/myegl/admin/shell.css?v=20261218g"></head>
+<body data-page="reg" data-title="Registrations"><div id="content" class="content">
+<div class="page-head"><h1>Registrations</h1><p>People who created a MyEGL account. Approve a customer before they can see their quotes, invoices and shipments.</p></div>
+<p id="msg" class="notice" role="status">Loading…</p>
+<div id="app" class="hidden">
+<section class="card"><div class="toolbar"><label>Show <select id="filter"><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">Everyone</option></select></label><label>Search <input id="q" type="search" placeholder="Email or customer number"></label></div>
+<div class="scroll"><table id="list"><thead><tr><th>Customer</th><th>Email</th><th>Registered</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></section>
+</div></div>
+<script src="/myegl/admin/shell.js?v=20261218g"></script><script src="/vendor/supabase-js-2.49.4.js"></script><script type="module">
+const {createClient}=window.supabase;
+const supabase=createClient('https://mycknhzaadlaopqjpnpi.supabase.co','sb_publishable_IX3AQIFMUey57SYCI58_9w_cmSjqGCH',{auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const num=v=>Number(v||0),fmt=EGL.fmt,DAY=864e5;
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='notice'+(err?' err':'');m.classList.remove('hidden')}
+$('signout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/myegl/'});
+const chip=EGL.chip;
+function cell(c,cls){const td=el('td');if(cls)td.className=cls;if(c instanceof Node)td.append(c);else td.textContent=String(c);return td}
+function row(tb,cells,nums){const tr=el('tr');cells.forEach((c,i)=>tr.append(cell(c,nums&&nums.includes(i)?'num':'')));tb.append(tr);return tr}
+async function guard(){const {data:{session}}=await supabase.auth.getSession();
+  if(!session){msg('Please sign in first on the MyEGL page, then come back here.',true);const a=el('a','Go to sign in');a.href='/myegl/';$('msg').append(' ',a);return false}
+  if(session.user.app_metadata?.myegl_role!=='admin'){msg('This page is for ERSY GLOBAL administrators only.',true);return false}return true}
+
+
+
+
+
+let items=[];
+const num6=c=>c.customer_number?'EGL-C-'+String(c.customer_number).padStart(6,'0'):'—';
+const statusOf=c=>c.review_status==='rejected'?'rejected':c.approved?'approved':'pending';
+async function setStatus(c,kind){
+  const patch=kind==='approve'?{approved:true,review_status:'approved'}:kind==='reject'?{approved:false,review_status:'rejected'}:{approved:false,review_status:'pending'};
+  patch.reviewed_at=new Date().toISOString();
+  const {error}=await supabase.from('portal_customers').update(patch).eq('id',c.id);
+  if(error){msg('Could not update: '+error.message,true);return}
+  Object.assign(c,patch);msg(kind==='approve'?'Customer approved.':kind==='reject'?'Registration rejected.':'Moved back to awaiting approval.');render()}
+function render(){
+  const f=$('filter').value,q=$('q').value.trim().toLowerCase(),tb=$('list').tBodies[0];tb.replaceChildren();
+  const shown=items.filter(c=>(f==='all'||statusOf(c)===f)&&(!q||(String(c.email)+' '+num6(c)).toLowerCase().includes(q)));
+  for(const c of shown){
+    const s=statusOf(c);
+    const tr=row(tb,[num6(c),c.email||'—',c.created_at?new Date(c.created_at).toLocaleDateString('en-GB'):'—',chip(s==='pending'?'Awaiting approval':s==='approved'?'Approved':'Rejected',s==='approved'?'ok':s==='rejected'?'bad':'warn'),'']);
+    const td=tr.lastChild;
+    if(s!=='approved'){const a=el('button','Approve');a.type='button';a.addEventListener('click',()=>setStatus(c,'approve'));td.append(a)}
+    if(s==='pending'){const r=el('button','Reject','sec');r.type='button';r.style.marginLeft='8px';r.addEventListener('click',()=>{if(confirm('Reject this registration?'))setStatus(c,'reject')});td.append(r)}
+    if(s==='approved'){const r=el('button','Remove access','sec');r.type='button';r.addEventListener('click',()=>{if(confirm('Remove this customer\'s access? They will see "awaiting approval" again.'))setStatus(c,'reset')});td.append(r)}
+    if(s==='rejected'){const r=el('button','Move back to waiting','sec');r.type='button';r.style.marginLeft='8px';r.addEventListener('click',()=>setStatus(c,'reset'));td.append(r)}}
+  if(!shown.length){const tr=row(tb,['Nothing here.','','','','']);tr.firstChild.className='empty'}
+}
+$('filter').addEventListener('change',render);$('q').addEventListener('input',render);
+async function main(){
+  if(!await guard())return;
+  const r=await supabase.from('portal_customers').select('id,email,approved,review_status,created_at,customer_number').order('created_at',{ascending:false}).limit(1000);
+  if(r.error){msg('Unable to load data: '+r.error.message,true);return}items=r.data||[];
+  if(!items.some(c=>statusOf(c)==='pending'))$('filter').value='all';
+  $('msg').classList.add('hidden');$('app').classList.remove('hidden');render();
+}
+main().catch(e=>msg('Something went wrong: '+e.message,true));
+</script></body></html>
